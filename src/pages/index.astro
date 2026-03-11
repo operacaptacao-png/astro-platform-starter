@@ -1,19 +1,268 @@
----
-import Layout from '../layouts/Layout.astro';
-import Markdown from '../components/Markdown.astro';
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Opera Idiomas - Live Class Dashboard</title>
+    <style is:global>
+      :root {
+        --primary-color: #0b2545;
+        --secondary-color: #e6b01e;
+        --bg-color: #f4f7f6;
+        --text-color: #333;
+      }
 
-const explainer = `
-An Astro website can go way beyond static pages - on the right platform.
+      body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg-color);
+        margin: 0;
+        padding: 0;
+        color: var(--text-color);
+      }
 
-Netlify supports not only [Streaming SSR](https://docs.astro.build/en/guides/server-side-rendering/#html-streaming) and fast [Edge Middleware](https://docs.astro.build/en/guides/middleware/), but also [on-demand revalidation](https://www.netlify.com/blog/cache-tags-and-purge-api-on-netlify/) and [stale-while-revalidate](https://www.netlify.com/blog/swr-and-fine-grained-cache-control/). 
-Any page or data can be rebuilt only when needed, without site visitors ever getting a performance hit.
-`;
----
+      header {
+        background-color: var(--primary-color);
+        color: white;
+        padding: 20px;
+        text-align: center;
+        border-bottom: 4px solid var(--secondary-color);
+      }
 
-<Layout title="Welcome to Astro.">
-    <h1 class="mb-10">Netlify Platform Starter for Astro</h1>
-    <Markdown content={explainer} class="mb-10 text-lg" />
-    <p>
-        <a href="https://docs.netlify.com/frameworks/astro/" class="btn btn-lg sm:min-w-64">Read the Docs</a>
-    </p>
-</Layout>
+      header h1 {
+        margin: 0;
+        font-size: 24px;
+        letter-spacing: 1px;
+      }
+
+      .container {
+        max-width: 800px;
+        margin: 30px auto;
+        padding: 0 20px;
+      }
+
+      .tabs {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .tab-btn {
+        flex: 1;
+        padding: 12px;
+        background-color: #ddd;
+        border: none;
+        border-radius: 8px 8px 0 0;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 16px;
+        transition: 0.3s;
+      }
+
+      .tab-btn.active {
+        background-color: white;
+        color: var(--primary-color);
+        border-top: 3px solid var(--secondary-color);
+      }
+
+      .lesson-content {
+        display: none;
+        background: white;
+        padding: 30px;
+        border-radius: 0 0 8px 8px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .lesson-content.active {
+        display: block;
+      }
+
+      .activity-card {
+        text-align: center;
+        padding: 20px;
+        border: 2px dashed #ccc;
+        border-radius: 8px;
+        margin-top: 20px;
+        background-color: #fafafa;
+      }
+
+      .prompt-text {
+        font-size: 22px;
+        font-weight: bold;
+        color: var(--primary-color);
+        margin: 20px 0;
+        min-height: 60px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .timer-display {
+        font-size: 30px;
+        font-weight: bold;
+        color: #d9534f;
+        margin: 15px 0;
+      }
+
+      button.action-btn {
+        background-color: var(--secondary-color);
+        color: var(--primary-color);
+        border: none;
+        padding: 12px 24px;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      button.action-btn:hover {
+        background-color: #cfa015;
+        transform: scale(1.02);
+      }
+
+      .hint {
+        margin-top: 15px;
+        font-style: italic;
+        color: #666;
+        font-size: 14px;
+      }
+
+      @media (max-width: 640px) {
+        .tabs {
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>OPERA IDIOMAS</h1>
+      <p>Live Class Interactive Board</p>
+    </header>
+
+    <div class="container">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="openTab(this, 'lesson1a')">1A: Role-Play (Timer)</button>
+        <button class="tab-btn" onclick="openTab(this, 'lesson1d')">1D: Survival Roulette</button>
+      </div>
+
+      <div id="lesson1a" class="lesson-content active">
+        <h2>The Strict Agent 🛂</h2>
+        <p>
+          O professor fara a pergunta. Carregue em "Iniciar" e responda em voz alta antes que o tempo
+          acabe!
+        </p>
+
+        <div class="activity-card">
+          <div class="prompt-text" id="agent-question">What are you doing here in the UK?</div>
+          <div class="timer-display" id="timer">00:10</div>
+          <button class="action-btn" onclick="startTimer(10)">Iniciar Contagem (10s)</button>
+          <div class="hint">Dica: Use "I am here for..." ou "I am having a..."</div>
+        </div>
+        <div style="margin-top: 15px; text-align: center;">
+          <button onclick="changeQuestion()" style="padding: 5px 10px; cursor: pointer;">
+            Proxima Pergunta do Agente
+          </button>
+        </div>
+      </div>
+
+      <div id="lesson1d" class="lesson-content">
+        <h2>Survival Translation 🎯</h2>
+        <p>
+          Sorteie uma situacao real da viagem. Fale a frase correspondente em ingles imediatamente para o
+          seu professor!
+        </p>
+
+        <div class="activity-card">
+          <div class="prompt-text" id="roulette-display">Carregue no botao para sortear uma situacao...</div>
+          <button class="action-btn" onclick="spinRoulette()">Sortear Situacao</button>
+          <div class="hint" id="translation-hint"></div>
+        </div>
+      </div>
+    </div>
+
+    <script is:inline>
+      function openTab(element, tabId) {
+        document.querySelectorAll('.lesson-content').forEach((tab) => tab.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach((btn) => btn.classList.remove('active'));
+
+        document.getElementById(tabId).classList.add('active');
+        element.classList.add('active');
+      }
+
+      let timerInterval;
+      const questions = [
+        'What are you doing here in the UK?',
+        'Where are you from?',
+        'How long are you going to stay?',
+        'What is your occupation?'
+      ];
+      let currentQuestionIdx = 0;
+
+      function changeQuestion() {
+        currentQuestionIdx = (currentQuestionIdx + 1) % questions.length;
+        document.getElementById('agent-question').innerText = questions[currentQuestionIdx];
+        document.getElementById('timer').innerText = '00:10';
+        document.getElementById('timer').style.color = '#d9534f';
+        clearInterval(timerInterval);
+      }
+
+      function startTimer(seconds) {
+        clearInterval(timerInterval);
+        let timeLeft = seconds;
+        const timerDisplay = document.getElementById('timer');
+        timerDisplay.style.color = '#333';
+
+        timerDisplay.innerText = '00:' + (timeLeft < 10 ? '0' : '') + timeLeft;
+
+        timerInterval = setInterval(() => {
+          timeLeft--;
+          timerDisplay.innerText = '00:' + (timeLeft < 10 ? '0' : '') + timeLeft;
+
+          if (timeLeft <= 3) {
+            timerDisplay.style.color = '#d9534f';
+          }
+
+          if (timeLeft <= 0) {
+            clearInterval(timerInterval);
+            timerDisplay.innerText = 'TEMPO ESGOTADO!';
+          }
+        }, 1000);
+      }
+
+      const situations = [
+        { text: "Diga ao taxista: 'Pode ficar com o troco.'", hint: 'Keep...' },
+        { text: 'Peca ao recepcionista para soletrar o nome dele.', hint: 'Can you...' },
+        { text: "Diga a imigracao: 'Vou ficar por duas semanas.'", hint: 'I am going to...' },
+        { text: "Voce esta perdido. Pergunte: 'Como chego ao aeroporto?'", hint: 'How can I...' },
+        { text: 'Cumprimente o motorista (De noite).', hint: 'Good...' }
+      ];
+
+      function spinRoulette() {
+        const display = document.getElementById('roulette-display');
+        const hintDisplay = document.getElementById('translation-hint');
+
+        let count = 0;
+        display.style.color = '#ccc';
+        hintDisplay.innerText = '';
+
+        let shuffle = setInterval(() => {
+          const randomText = situations[Math.floor(Math.random() * situations.length)].text;
+          display.innerText = randomText;
+          count++;
+          if (count > 10) {
+            clearInterval(shuffle);
+            const finalChoice = situations[Math.floor(Math.random() * situations.length)];
+            display.innerText = finalChoice.text;
+            display.style.color = 'var(--primary-color)';
+            hintDisplay.innerText = 'Dica: ' + finalChoice.hint;
+          }
+        }, 50);
+      }
+
+      window.openTab = openTab;
+      window.changeQuestion = changeQuestion;
+      window.startTimer = startTimer;
+      window.spinRoulette = spinRoulette;
+    </script>
+  </body>
+</html>
