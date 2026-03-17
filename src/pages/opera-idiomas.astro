@@ -1,0 +1,486 @@
+---
+// src/pages/opera-idiomas.astro
+---
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Opera Idiomas - Interactive Dashboard</title>
+    <style is:inline>
+        :root {
+            --primary-color: #0b2545; 
+            --secondary-color: #e6b01e; 
+            --bg-color: #f4f7f6;
+            --text-color: #333;
+            --success: #28a745;
+            --danger: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-color);
+            padding-bottom: 80px; 
+        }
+
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary-color);
+        }
+
+        header h1 { margin: 0; font-size: 26px; letter-spacing: 1px; }
+
+        .container {
+            max-width: 950px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 12px;
+            background-color: #ddd;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+            transition: 0.3s;
+            min-width: 140px;
+        }
+
+        .tab-btn.active {
+            background-color: white;
+            color: var(--primary-color);
+            border-top: 3px solid var(--secondary-color);
+        }
+
+        .lesson-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .lesson-content.active { display: block; }
+
+        h2 { color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 10px; }
+
+        /* Estilos das Questões */
+        .quiz-question {
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #fafafa;
+            border-radius: 8px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        
+        .quiz-question p { font-weight: bold; font-size: 16px; margin-top: 0; }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .opt-btn {
+            padding: 10px;
+            border: 1px solid #ccc;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 15px;
+            text-align: left;
+        }
+
+        .opt-btn:hover { background: #eee; }
+        .opt-btn.selected-correct { background: var(--success) !important; color: white; border-color: var(--success); }
+        .opt-btn.selected-wrong { background: var(--danger) !important; color: white; border-color: var(--danger); }
+        .opt-btn.show-correct { border: 2px solid var(--success); color: var(--success); font-weight: bold; }
+
+        select.gap-select {
+            padding: 6px; font-size: 15px; border-radius: 4px; border: 1px solid #ccc; outline: none; font-weight: bold; color: var(--primary-color);
+        }
+        select.gap-select.correct { border: 2px solid var(--success); color: var(--success); }
+        select.gap-select.wrong { border: 2px solid var(--danger); color: var(--danger); }
+
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: bold; margin-bottom: 5px; }
+        .form-group input { width: 100%; max-width: 350px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 16px; }
+        .form-group input.correct { border: 2px solid var(--success); background-color: #e8f5e9; }
+        .form-group input.wrong { border: 2px solid var(--danger); background-color: #ffebee; }
+
+        textarea.writing-area {
+            width: 100%;
+            height: 180px;
+            padding: 15px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            margin-top: 10px;
+        }
+
+        textarea.writing-area:focus { border-color: var(--primary-color); outline: none; }
+
+        .action-btn {
+            background-color: var(--primary-color); color: white; border: none; padding: 12px 24px; font-size: 16px; font-weight: bold; border-radius: 5px; cursor: pointer; margin-top: 15px; transition: 0.2s;
+        }
+        .action-btn:hover { background-color: #081a33; }
+
+        .finish-btn {
+            position: fixed; bottom: 20px; right: 20px; background-color: var(--secondary-color); color: var(--primary-color); padding: 15px 30px; border-radius: 30px; font-size: 18px; font-weight: bold; box-shadow: 0 4px 12px rgba(0,0,0,0.3); cursor: pointer; border: none; transition: 0.3s; z-index: 100;
+        }
+        .finish-btn:hover { transform: scale(1.05); }
+
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 200; justify-content: center; align-items: center; }
+        .modal-content { background: white; padding: 40px; border-radius: 10px; text-align: center; max-width: 400px; width: 90%; border-top: 6px solid var(--secondary-color); }
+        .score-circle { width: 120px; height: 120px; border-radius: 50%; background: var(--primary-color); color: white; font-size: 36px; font-weight: bold; line-height: 120px; margin: 20px auto; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>OPERA IDIOMAS</h1>
+        <p>Interactive Training Dashboard - Block 1</p>
+    </header>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="openTab(this, 'lesson1a')">1A: Airport</button>
+            <button class="tab-btn" onclick="openTab(this, 'lesson1b')">1B: City Tour</button>
+            <button class="tab-btn" onclick="openTab(this, 'lesson1c')">1C: Check-in</button>
+            <button class="tab-btn" onclick="openTab(this, 'lesson1d')">1D: Challenge</button>
+            <button class="tab-btn" onclick="openTab(this, 'lesson1e')" style="background-color: #d1e7dd;">📝 1E: Writing</button>
+        </div>
+
+        <div id="lesson1a" class="lesson-content active">
+            <h2>Unit 1A: At the Airport</h2>
+            
+            <div class="quiz-question" id="q1a_1">
+                <p>1. What is the main purpose of Ivete's visit to the UK?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_1')">A) Visiting family</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_1')">B) Having a job interview</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_1')">C) Studying</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_1')">D) Tourism</button>
+                </div>
+            </div>
+
+            <div class="quiz-question" id="q1a_2">
+                <p>2. How long is she going to stay in the country?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_2')">A) 2 weeks</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_2')">B) 5 days</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_2')">C) 1 month</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_2')">D) 1 year</button>
+                </div>
+            </div>
+
+            <div class="quiz-question" id="q1a_3">
+                <p>3. Where is Ivete Silva from?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_3')">A) Brazil</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_3')">B) The UK</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_3')">C) New Zealand</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_3')">D) Australia</button>
+                </div>
+            </div>
+
+            <div class="quiz-question" id="q1a_4">
+                <p>4. What is her occupation?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_4')">A) Translator</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_4')">B) Sales Manager</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_4')">C) Taxi Driver</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_4')">D) Receptionist</button>
+                </div>
+            </div>
+
+            <div class="quiz-question" id="q1a_5">
+                <p>5. What is the relationship between the passenger and Mark Ryder (San Francisco trip)?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_5')">A) Family</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_5')">B) Colleague and friend</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_5')">C) Neighbors</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_5')">D) Husband and wife</button>
+                </div>
+            </div>
+
+            <div class="quiz-question" id="q1a_6">
+                <p>6. Where is the passenger staying in San Francisco?</p>
+                <div class="options-grid">
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_6')">A) At Mark's house</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, true, 'q1a_6')">B) At the Pacific View Hotel</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_6')">C) At the airport</button>
+                    <button class="opt-btn" onclick="checkMultipleChoice(this, false, 'q1a_6')">D) In a rented apartment</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="lesson1b" class="lesson-content">
+            <h2>Unit 1B: Getting a Taxi / City Tour</h2>
+
+            <div class="quiz-question">
+                <p>1. Look at the map! <select class="gap-select" id="gap1">
+                    <option value="">---</option><option value="There is">There is</option><option value="There are">There are</option><option value="There isn't">There isn't</option>
+                </select> a beautiful church in the center.</p>
+
+                <p>2. In London, <select class="gap-select" id="gap2">
+                    <option value="">---</option><option value="There is">There is</option><option value="There are">There are</option><option value="There aren't">There aren't</option>
+                </select> many famous streets and monuments.</p>
+
+                <p>3. I checked the area, but <select class="gap-select" id="gap3">
+                    <option value="">---</option><option value="There is">There is</option><option value="There are">There are</option><option value="There aren't">There aren't</option>
+                </select> train stations near our hotel.</p>
+
+                <p>4. <select class="gap-select" id="gap4">
+                    <option value="">---</option><option value="Is there">Is there</option><option value="Are there">Are there</option>
+                </select> a big bridge near the museum?</p>
+                
+                <p>5. Reading the postcard: Which bridge is near Ivete's hotel?</p>
+                <select class="gap-select" id="gap5" style="width:100%; max-width:300px;">
+                    <option value="">---</option><option value="Golden Gate Bridge">Golden Gate Bridge</option><option value="London Bridge">London Bridge</option><option value="Brooklyn Bridge">Brooklyn Bridge</option>
+                </select>
+
+                <p style="margin-top: 15px;">6. According to the postcard, are there train stations near her?</p>
+                <select class="gap-select" id="gap6" style="width:100%; max-width:300px;">
+                    <option value="">---</option><option value="Yes, there are">Yes, there are</option><option value="No, there aren't">No, there aren't</option>
+                </select>
+            </div>
+            <button class="action-btn" onclick="checkGaps()">Salvar Respostas (1B)</button>
+        </div>
+
+        <div id="lesson1c" class="lesson-content">
+            <h2>Unit 1C: Checking in a Hotel</h2>
+            <div class="quiz-question" style="background: #e3f2fd; border-left-color: #2196f3;">
+                <p style="margin-bottom: 15px;">Ouça o diálogo e preencha exatamente com os dados da reserva:</p>
+                <div class="form-group">
+                    <label>Guest Nationality:</label>
+                    <input type="text" id="input-nat" placeholder="Type here..." data-answer="new zealand">
+                </div>
+                <div class="form-group">
+                    <label>Guest Occupation:</label>
+                    <input type="text" id="input-occ" placeholder="Type here..." data-answer="translator">
+                </div>
+                <div class="form-group">
+                    <label>Room Assigned Number:</label>
+                    <input type="text" id="input-room" placeholder="Ex: 100" data-answer="765">
+                </div>
+                <div class="form-group">
+                    <label>Nights of stay (number):</label>
+                    <input type="text" id="input-nights" placeholder="Ex: 2" data-answer="5">
+                </div>
+                <div class="form-group">
+                    <label>Document requested by receptionist:</label>
+                    <input type="text" id="input-doc" placeholder="Ex: ID card" data-answer="passport">
+                </div>
+            </div>
+            <button class="action-btn" onclick="checkInputs()">Salvar Respostas (1C)</button>
+        </div>
+
+        <div id="lesson1d" class="lesson-content">
+            <h2>Unit 1D: The Unit Challenge!</h2>
+            <div style="text-align: center; padding: 40px; border: 2px dashed #ccc; border-radius: 8px;">
+                <div style="font-size: 24px; font-weight: bold; color: var(--primary-color); min-height: 80px;" id="roulette-display">Pressione o botão para sortear o desafio oral...</div>
+                <button class="action-btn" style="background-color: var(--secondary-color); color: var(--primary-color);" onclick="spinRoulette()">🎲 Sortear Situação</button>
+                <p id="roulette-hint" style="color: #666; font-style: italic; margin-top: 20px;"></p>
+            </div>
+        </div>
+
+        <div id="lesson1e" class="lesson-content">
+            <h2>Unit 1E: Writing Task 📝</h2>
+            <div class="quiz-question">
+                <p><strong>Scenario:</strong> Imagine que você é o passageiro recém-chegado. Escreva um pequeno e-mail ou cartão postal para um amigo dizendo onde você está, qual é o motivo da sua viagem e descreva o que há (e o que não há) perto do seu hotel usando <em>There is / There are</em>.</p>
+                <textarea class="writing-area" id="student-text" placeholder="Dear friend, I just arrived in..."></textarea>
+                <p style="font-size: 13px; color: #666; text-align: right;" id="char-count">0 / 500 caracteres</p>
+            </div>
+            <button class="action-btn" onclick="saveText()">Salvar Texto para Leitura Oral</button>
+            <p id="writing-feedback" style="color: var(--success); font-weight: bold; margin-top: 10px; display: none;">✓ Texto salvo no sistema. Leia para o professor!</p>
+        </div>
+    </div>
+
+    <button class="finish-btn" onclick="calculateFinalScore()">🏆 Ver Pontuação Final</button>
+
+    <div class="modal-overlay" id="score-modal">
+        <div class="modal-content">
+            <h2 style="border:none; margin-bottom: 0;">Seu Desempenho</h2>
+            <div class="score-circle" id="final-score-display">0/17</div>
+            <p id="score-message" style="font-size: 18px; font-weight: bold;"></p>
+            <ul style="text-align: left; background: #f9f9f9; padding: 15px 30px; border-radius: 8px; margin-bottom: 20px;">
+                <li>Unit 1A: <span id="score-1a">0</span>/6</li>
+                <li>Unit 1B: <span id="score-1b">0</span>/6</li>
+                <li>Unit 1C: <span id="score-1c">0</span>/5</li>
+            </ul>
+            <button class="action-btn" onclick="closeModal()">Fechar e Revisar</button>
+        </div>
+    </div>
+
+    <script is:inline>
+        // Variáveis de Pontuação (Total: 17 pontos automáticos)
+        let points1A = { 'q1a_1': 0, 'q1a_2': 0, 'q1a_3': 0, 'q1a_4': 0, 'q1a_5': 0, 'q1a_6': 0 };
+        let points1B = 0;
+        let points1C = 0;
+
+        function openTab(element, tabId) {
+            document.querySelectorAll('.lesson-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            element.classList.add('active');
+        }
+
+        // --- LÓGICA 1A ---
+        function checkMultipleChoice(button, isCorrect, questionId) {
+            let parent = button.parentElement;
+            if (parent.getAttribute('data-answered') === 'true') return;
+            parent.setAttribute('data-answered', 'true');
+
+            Array.from(parent.children).forEach(btn => btn.style.pointerEvents = "none");
+            
+            if (isCorrect) {
+                button.classList.add('selected-correct');
+                points1A[questionId] = 1;
+            } else {
+                button.classList.add('selected-wrong');
+                points1A[questionId] = 0;
+                Array.from(parent.children).forEach(btn => {
+                    if(btn.getAttribute('onclick').includes('true')) {
+                        btn.classList.add('show-correct');
+                    }
+                });
+            }
+        }
+
+        // --- LÓGICA 1B ---
+        const gapAnswers = { 'gap1': 'There is', 'gap2': 'There are', 'gap3': 'There aren't', 'gap4': 'Is there', 'gap5': 'London Bridge', 'gap6': 'No, there aren't' };
+        function checkGaps() {
+            points1B = 0;
+            for (let id in gapAnswers) {
+                let select = document.getElementById(id);
+                select.classList.remove('correct', 'wrong');
+                
+                if (select.value === gapAnswers[id]) {
+                    select.classList.add('correct');
+                    points1B++;
+                } else if (select.value !== "") {
+                    select.classList.add('wrong');
+                }
+            }
+            alert("Respostas da Unidade 1B salvas!");
+        }
+
+        // --- LÓGICA 1C ---
+        function checkInputs() {
+            points1C = 0;
+            const inputs = ['input-nat', 'input-occ', 'input-room', 'input-nights', 'input-doc'];
+            inputs.forEach(id => {
+                let input = document.getElementById(id);
+                let correctAnswer = input.getAttribute('data-answer');
+                let studentAnswer = input.value.trim().toLowerCase();
+
+                input.classList.remove('correct', 'wrong');
+
+                if(studentAnswer === correctAnswer) {
+                    input.classList.add('correct');
+                    points1C++;
+                } else if (studentAnswer !== "") {
+                    input.classList.add('wrong');
+                }
+            });
+            alert("Respostas da Unidade 1C salvas!");
+        }
+
+        // --- ROLETA 1D Expandida ---
+        const situations = [
+            { text: "Peça ao recepcionista para soletrar o nome dele.", hint: "Use: Can you spell..." },
+            { text: "Diga à imigração: 'Estou aqui para uma entrevista de trabalho'.", hint: "Use: I am having a..." },
+            { text: "Pergunte ao taxista: 'Quanto foi a corrida?'", hint: "Use: How much..." },
+            { text: "Entregue seu passaporte e diga: 'Aqui está meu documento'.", hint: "Use: Here is..." },
+            { text: "Mostre um lugar importante da cidade durante o tour.", hint: "Use: That is the..." },
+            { text: "Diga adeus educadamente ao sair do táxi.", hint: "Use: Have a good..." },
+            { text: "Confirme a informação dizendo o número do seu quarto.", hint: "Use: My room is..." }
+        ];
+
+        function spinRoulette() {
+            const display = document.getElementById('roulette-display');
+            const hint = document.getElementById('roulette-hint');
+            let count = 0;
+            display.style.color = "#ccc";
+            hint.innerText = "";
+            let shuffle = setInterval(() => {
+                display.innerText = situations[Math.floor(Math.random() * situations.length)].text;
+                count++;
+                if(count > 15) {
+                    clearInterval(shuffle);
+                    const finalChoice = situations[Math.floor(Math.random() * situations.length)];
+                    display.innerText = finalChoice.text;
+                    display.style.color = "var(--primary-color)";
+                    hint.innerText = "Dica: " + finalChoice.hint;
+                }
+            }, 60);
+        }
+
+        // --- LÓGICA 1E Writing ---
+        document.getElementById('student-text').addEventListener('input', function() {
+            document.getElementById('char-count').innerText = this.value.length + " / 500 caracteres";
+        });
+
+        function saveText() {
+            let text = document.getElementById('student-text').value;
+            if(text.length > 10) {
+                document.getElementById('writing-feedback').style.display = 'block';
+                // Opcional: Aqui você pode travar a área de texto se quiser
+                // document.getElementById('student-text').disabled = true;
+            } else {
+                alert("Por favor, escreva um pouco mais antes de salvar.");
+            }
+        }
+
+        // --- CÁLCULO FINAL ---
+        function calculateFinalScore() {
+            let total1A = Object.values(points1A).reduce((a, b) => a + b, 0);
+            let totalScore = total1A + points1B + points1C; // Total de 17 pontos
+            
+            document.getElementById('score-1a').innerText = total1A;
+            document.getElementById('score-1b').innerText = points1B;
+            document.getElementById('score-1c').innerText = points1C;
+            document.getElementById('final-score-display').innerText = totalScore + "/17";
+
+            let message = document.getElementById('score-message');
+            if(totalScore >= 14) {
+                message.innerText = "Excellent! You are ready to travel!";
+                message.style.color = "var(--success)";
+            } else if (totalScore >= 9) {
+                message.innerText = "Good job! But let's review some details.";
+                message.style.color = "#e6b01e";
+            } else {
+                message.innerText = "Keep practicing! Review the units.";
+                message.style.color = "var(--danger)";
+            }
+
+            document.getElementById('score-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('score-modal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
